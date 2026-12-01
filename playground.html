@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DDXPlus 疾病知识推理 Playground</title>
+  <style>
+    :root {
+      --ink: #142033;
+      --muted: #667085;
+      --line: #d9e3ee;
+      --paper: #ffffff;
+      --canvas: #f3f7fb;
+      --blue: #145da0;
+      --blue-2: #0e7490;
+      --blue-3: #e7f3ff;
+      --green: #167a63;
+      --green-2: #e8f7f2;
+      --amber: #a35e14;
+      --amber-2: #fff6df;
+      --red: #a43e42;
+      --shadow: 0 18px 50px rgba(20, 45, 75, .10);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 0%, rgba(67, 170, 223, .14), transparent 28rem),
+        radial-gradient(circle at 96% 8%, rgba(20, 93, 160, .12), transparent 30rem),
+        var(--canvas);
+      font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      line-height: 1.55;
+    }
+    button, select, input { font: inherit; }
+    button { cursor: pointer; }
+    .page { width: min(1540px, calc(100% - 36px)); margin: 0 auto; padding: 24px 0 36px; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 24px;
+      align-items: end;
+      padding: 30px 34px;
+      border: 1px solid rgba(255,255,255,.75);
+      border-radius: 24px;
+      background: linear-gradient(125deg, #102a46 0%, #14558a 48%, #0d7a85 100%);
+      color: white;
+      box-shadow: var(--shadow);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      right: -120px;
+      top: -240px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 50%;
+      box-shadow: 0 0 0 48px rgba(255,255,255,.035), 0 0 0 96px rgba(255,255,255,.025);
+    }
+    .eyebrow { margin: 0 0 9px; color: #a9dff3; font-size: 12px; font-weight: 800; letter-spacing: .16em; }
+    h1 { margin: 0; font-size: clamp(30px, 4vw, 50px); line-height: 1.08; letter-spacing: -.04em; }
+    .hero-copy { margin: 12px 0 0; max-width: 730px; color: #d6eafa; font-size: 15px; }
+    .hero-stats { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; position: relative; z-index: 1; }
+    .hero-chip {
+      padding: 10px 13px;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 12px;
+      background: rgba(255,255,255,.09);
+      backdrop-filter: blur(8px);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .hero-chip b { display: block; margin-bottom: 1px; color: white; font-size: 16px; }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(410px, .86fr) minmax(0, 1.58fr);
+      gap: 18px;
+      align-items: start;
+      margin-top: 18px;
+    }
+    .panel {
+      border: 1px solid rgba(217, 227, 238, .95);
+      border-radius: 18px;
+      background: rgba(255,255,255,.95);
+      box-shadow: 0 8px 28px rgba(26, 60, 94, .07);
+    }
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px 8px;
+    }
+    .panel-head h2 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
+    .panel-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .case-panel { padding-bottom: 15px; position: sticky; top: 12px; }
+    .case-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; padding: 4px 20px 10px; }
+    select, input[type="number"] {
+      border: 1px solid #cbd8e6;
+      border-radius: 10px;
+      padding: 9px 10px;
+      background: white;
+      color: var(--ink);
+      outline: none;
+    }
+    select:focus, input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(20,93,160,.10); }
+    .small-btn, .primary-btn, .quiet-btn, .tab {
+      border: 1px solid #cbd8e6;
+      border-radius: 10px;
+      padding: 9px 12px;
+      background: #fff;
+      color: #294158;
+      font-weight: 700;
+    }
+    .small-btn:hover, .quiet-btn:hover, .tab:hover { border-color: #8bb3d5; background: #f4f9fd; }
+    .primary-btn {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: white;
+      padding-inline: 18px;
+    }
+    .primary-btn:hover { background: #0d4f8b; }
+    .quiet-btn { color: var(--muted); font-weight: 600; }
+    .demographics {
+      display: grid;
+      grid-template-columns: auto minmax(80px, 1fr) auto minmax(100px, 1fr);
+      gap: 8px;
+      align-items: center;
+      padding: 0 20px 14px;
+    }
+    .demographics label { color: #43556a; font-size: 13px; font-weight: 700; }
+    .divider { height: 1px; background: var(--line); margin: 2px 20px 10px; }
+    .evidence-head { display: flex; justify-content: space-between; padding: 0 20px 9px; }
+    .evidence-head b { font-size: 14px; }
+    .evidence-head span { color: var(--muted); font-size: 12px; }
+    .evidence-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; padding: 0 20px; }
+    .evidence-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 34px;
+      padding: 3px 0;
+    }
+    .evidence-name { color: #33465a; font-size: 12px; white-space: nowrap; }
+    .tri { display: inline-flex; border: 1px solid #d5e0eb; border-radius: 8px; overflow: hidden; flex: 0 0 auto; }
+    .tri button {
+      border: 0;
+      border-right: 1px solid #d5e0eb;
+      padding: 5px 7px;
+      background: #f8fbfe;
+      color: #6b7a8b;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .tri button:last-child { border-right: 0; }
+    .tri button.yes.active { background: var(--green-2); color: var(--green); }
+    .tri button.no.active { background: #edf2f7; color: #3f556b; }
+    .tri button.unknown.active { background: var(--amber-2); color: var(--amber); }
+    .case-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px 0; }
+    .overview {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      padding: 14px 15px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
+      box-shadow: 0 5px 18px rgba(26,60,94,.05);
+    }
+    .stat small { display: block; color: var(--muted); font-size: 11px; }
+    .stat b { display: block; margin-top: 3px; font-size: 19px; letter-spacing: -.03em; }
+    .workspace { overflow: hidden; min-height: 696px; }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--line);
+      background: #f9fbfd;
+    }
+    .tab { border-color: transparent; border-radius: 9px; padding: 8px 13px; background: transparent; font-size: 13px; }
+    .tab.active { background: var(--blue); border-color: var(--blue); color: white; }
+    .view { display: none; padding: 20px; min-height: 610px; }
+    .view.active { display: block; }
+    .empty {
+      display: grid;
+      place-items: center;
+      min-height: 470px;
+      border: 1px dashed #b8c9da;
+      border-radius: 15px;
+      background: linear-gradient(160deg, #f8fbfe, #eef6fb);
+      color: var(--muted);
+      text-align: center;
+      padding: 28px;
+    }
+    .empty b { display: block; margin-bottom: 6px; color: #3d5369; font-size: 18px; }
+    .section-label { margin: 0 0 10px; color: #51667c; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+    .posterior-list { display: grid; gap: 10px; }
+    .posterior-item {
+      display: grid;
+      grid-template-columns: 142px minmax(0, 1fr) 76px;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #edf2f7;
+    }
+    .posterior-item:last-child { border-bottom: 0; }
+    .posterior-name { font-weight: 700; }
+    .posterior-name small { display: block; color: var(--muted); font-weight: 400; }
+    .bar-track { height: 12px; overflow: hidden; position: relative; border-radius: 999px; background: #eaf0f6; }
+    .bar-fill {
+      height: 100%;
+      min-width: 2px;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--blue), #28a8b6);
+      transition: width .35s ease;
+    }
+    .bar-prior { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #3d4650; opacity: .65; }
+    .posterior-prob { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; }
+    .evidence-note {
+      margin: 14px 0 18px;
+      padding: 11px 13px;
+      border-left: 3px solid var(--blue);
+      border-radius: 0 10px 10px 0;
+      background: #eff7fd;
+      color: #40576c;
+      font-size: 12px;
+    }
+    .trace {
+      display: grid;
+      gap: 6px;
+      max-height: 176px;
+      overflow: auto;
+      padding-right: 5px;
+    }
+    .trace-row { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; font-size: 12px; }
+    .trace-row i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: #edf4fa; color: var(--blue); font-style: normal; font-weight: 800; }
+    .trace-row span { color: #3c5267; }
+    .trace-row em { color: var(--muted); font-style: normal; }
+    .outcome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 18px 20px;
+      border: 1px solid #bfe5d9;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #edfaf5, #f8fffd);
+    }
+    .outcome small { display: block; color: #4b766d; font-size: 12px; }
+    .outcome strong { display: block; margin-top: 2px; color: #0d6b57; font-size: 28px; letter-spacing: -.03em; }
+    .confidence { color: #316b5e; text-align: right; font-size: 12px; }
+    .confidence b { display: block; font-size: 21px; }
+    .path-list { position: relative; display: grid; gap: 0; margin-top: 20px; }
+    .path-step {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      gap: 12px;
+      position: relative;
+      min-height: 66px;
+    }
+    .path-step:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      left: 16px;
+      top: 32px;
+      bottom: 0;
+      width: 2px;
+      background: #c8dff1;
+    }
+    .step-index { z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--blue); color: white; font-size: 12px; font-weight: 800; }
+    .step-card { align-self: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fbfdff; }
+    .step-card b { font-size: 13px; }
+    .step-card span { color: var(--muted); font-size: 12px; }
+    .step-card.fallback { border-color: #efd49e; background: #fffaf0; }
+    .leaf-box { margin-top: 16px; padding: 13px 15px; border-radius: 13px; background: #f5f8fb; }
+    .leaf-box p { margin: 0 0 9px; color: #52677b; font-size: 12px; }
+    .distribution { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+    .dist-item { padding: 8px; border-radius: 9px; background: white; text-align: center; font-size: 11px; }
+    .dist-item b { display: block; font-size: 14px; color: #2d4a64; }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .compare-card { padding: 17px; border: 1px solid var(--line); border-radius: 15px; background: #fbfdff; }
+    .compare-card h3 { margin: 0 0 8px; font-size: 15px; color: #38546c; }
+    .compare-card .big { margin: 5px 0 10px; font-size: 25px; font-weight: 800; letter-spacing: -.03em; color: var(--blue); }
+    .compare-card p { margin: 6px 0; color: #556b7e; font-size: 12px; }
+    .same-result { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--green-2); color: #226b5b; font-size: 13px; }
+    .different-result { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--amber-2); color: #8b561e; font-size: 13px; }
+    .subtle { color: var(--muted); font-size: 12px; }
+    .hidden { display: none !important; }
+    @media (max-width: 1120px) {
+      .layout { grid-template-columns: 1fr; }
+      .case-panel { position: static; }
+      .overview { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 700px) {
+      .page { width: min(100% - 20px, 1540px); padding-top: 10px; }
+      .hero { grid-template-columns: 1fr; padding: 24px 20px; }
+      .hero-stats { justify-content: flex-start; }
+      .evidence-grid { grid-template-columns: 1fr; }
+      .view { padding: 13px; }
+      .posterior-item { grid-template-columns: 105px minmax(0,1fr) 62px; gap: 7px; }
+      .compare-grid { grid-template-columns: 1fr; }
+      .distribution { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">DDXPLUS · KNOWLEDGE REPRESENTATION / PLAYGROUND</p>
+        <h1>疾病知识推理 Playground</h1>
+        <p class="hero-copy">调整症状、风险因素、年龄和性别，观察贝叶斯网络如何更新后验，以及决策树如何沿着规则抵达结论。</p>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-chip"><b id="heroTrain">—</b>训练病例</div>
+        <div class="hero-chip"><b id="heroBn">—</b>贝叶斯准确率</div>
+        <div class="hero-chip"><b id="heroTree">—</b>决策树准确率</div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="panel case-panel">
+        <div class="panel-head">
+          <div>
+            <h2>病例输入</h2>
+            <p>“不知道”表示未观测，不代表没有症状。</p>
+          </div>
+          <button id="clearBtn" class="quiet-btn" type="button">清空</button>
+        </div>
+
+        <div class="case-controls">
+          <select id="sampleSelect" aria-label="选择示例病例">
+            <option value="">选择测试集病例</option>
+          </select>
+          <button id="loadSample" class="small-btn" type="button">载入示例</button>
+        </div>
+
+        <div class="demographics">
+          <label for="ageInput">年龄</label>
+          <input id="ageInput" type="number" min="0" max="110" value="40">
+          <label for="sexSelect">性别</label>
+          <select id="sexSelect">
+            <option value="">未知</option>
+            <option value="M">男</option>
+            <option value="F">女</option>
+          </select>
+        </div>
+
+        <div class="divider"></div>
+        <div class="evidence-head">
+          <b>症状与风险因素</b>
+          <span id="evidenceCount">已观测 0 / 16</span>
+        </div>
+        <div id="evidenceGrid" class="evidence-grid"></div>
+        <div class="case-actions">
+          <button id="diagnoseBtn" class="primary-btn" type="button">生成诊断与解释</button>
+          <button id="positiveBtn" class="small-btn" type="button">仅保留阳性证据</button>
+        </div>
+      </aside>
+
+      <main>
+        <section class="overview">
+          <div class="stat"><small>贝叶斯网络</small><b>17 节点</b></div>
+          <div class="stat"><small>决策树</small><b id="treeSize">—</b></div>
+          <div class="stat"><small>已观测证据</small><b id="observedStat">0 / 16</b></div>
+          <div class="stat"><small>计算方式</small><b>本地离线</b></div>
+        </section>
+
+        <section class="panel workspace">
+          <div class="tabs" role="tablist" aria-label="结果视图">
+            <button class="tab active" type="button" data-tab="bn" role="tab">01 贝叶斯网络</button>
+            <button class="tab" type="button" data-tab="tree" role="tab">02 决策树路径</button>
+            <button class="tab" type="button" data-tab="compare" role="tab">03 结果对照</button>
+          </div>
+
+          <section id="view-bn" class="view active">
+            <div id="bnEmpty" class="empty">
+              <div><b>等待一份病例</b>选择上方的示例，或手动设置症状后点击“生成诊断与解释”。</div>
+            </div>
+            <div id="bnContent" class="hidden">
+              <p class="section-label">疾病后验分布</p>
+              <div id="posteriorList" class="posterior-list"></div>
+              <div id="evidenceNote" class="evidence-note"></div>
+              <p class="section-label">变量消元记录</p>
+              <div id="traceList" class="trace"></div>
+            </div>
+          </section>
+
+          <section id="view-tree" class="view">
+            <div id="treeEmpty" class="empty">
+              <div><b>尚无判定路径</b>生成诊断后，这里会展示每个判断条件以及叶节点分布。</div>
+            </div>
+            <div id="treeContent" class="hidden">
+              <div class="outcome">
+                <div><small>决策树分类结果</small><strong id="treeOutcome">—</strong></div>
+                <div class="confidence">叶内多数类比例<b id="treeConfidence">—</b></div>
+              </div>
+              <p class="section-label" style="margin-top:20px">判定路径</p>
+              <div id="pathList" class="path-list"></div>
+              <div class="leaf-box">
+                <p id="leafInfo">—</p>
+                <div id="distribution" class="distribution"></div>
+              </div>
+            </div>
+          </section>
+
+          <section id="view-compare" class="view">
+            <div id="compareEmpty" class="empty">
+              <div><b>两种知识表达</b>生成诊断后，对照概率排序、树路径与未知值处理方式。</div>
+            </div>
+            <div id="compareContent" class="hidden">
+              <div class="compare-grid">
+                <article class="compare-card">
+                  <h3>贝叶斯网络</h3>
+                  <div id="compareBn" class="big">—</div>
+                  <p id="compareBnText">—</p>
+                </article>
+                <article class="compare-card">
+                  <h3>ID3 决策树</h3>
+                  <div id="compareTree" class="big">—</div>
+                  <p id="compareTreeText">—</p>
+                </article>
+              </div>
+              <div id="compareMessage"></div>
+              <p class="subtle" style="margin-top:16px">两种模型使用不同特征与假设，结论不要求一致；概率和叶内比例也不应混为“临床确诊概率”。</p>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const MODEL = {"version": 1, "name": "DDXPlus 五类呼吸道疾病知识推理模型", "diseases": [{"key": "urti", "name_en": "URTI", "name_zh": "上呼吸道感染"}, {"key": "bron", "name_en": "Bronchitis", "name_zh": "支气管炎"}, {"key": "pneu", "name_en": "Pneumonia", "name_zh": "肺炎"}, {"key": "flu", "name_en": "Influenza", "name_zh": "流感"}, {"key": "sinu", "name_en": "Allergic sinusitis", "name_zh": "过敏性鼻窦炎"}], "features": [{"key": "E_181", "name_zh": "鼻塞/流涕", "type": "symptom"}, {"key": "E_97", "name_zh": "咽痛", "type": "symptom"}, {"key": "E_201", "name_zh": "咳嗽", "type": "symptom"}, {"key": "E_77", "name_zh": "咳痰", "type": "symptom"}, {"key": "E_66", "name_zh": "呼吸困难", "type": "symptom"}, {"key": "E_94", "name_zh": "寒战", "type": "symptom"}, {"key": "E_50", "name_zh": "多汗", "type": "symptom"}, {"key": "E_144", "name_zh": "肌肉酸痛", "type": "symptom"}, {"key": "E_161", "name_zh": "食欲下降", "type": "symptom"}, {"key": "E_88", "name_zh": "乏力", "type": "symptom"}, {"key": "E_219", "name_zh": "夜间加重", "type": "symptom"}, {"key": "E_214", "name_zh": "哮鸣", "type": "symptom"}, {"key": "E_79", "name_zh": "吸烟", "type": "risk"}, {"key": "E_123", "name_zh": "COPD 史", "type": "risk"}, {"key": "E_222", "name_zh": "二手烟", "type": "risk"}, {"key": "E_41", "name_zh": "接触史", "type": "risk"}], "bayes": {"alpha": 1.0, "training_counts": {"urti": 64368, "bron": 26400, "pneu": 25761, "flu": 26812, "sinu": 26203}, "positive_counts": {"E_181": {"urti": 51938, "bron": 12184, "pneu": 10819, "flu": 17452, "sinu": 23029}, "E_97": {"urti": 50206, "bron": 12981, "pneu": 0, "flu": 14497, "sinu": 0}, "E_201": {"urti": 43930, "bron": 23016, "pneu": 21329, "flu": 22017, "sinu": 16526}, "E_77": {"urti": 26509, "bron": 20667, "pneu": 21972, "flu": 0, "sinu": 0}, "E_66": {"urti": 0, "bron": 15090, "pneu": 17657, "flu": 0, "sinu": 0}, "E_94": {"urti": 0, "bron": 0, "pneu": 17730, "flu": 17647, "sinu": 0}, "E_50": {"urti": 41650, "bron": 0, "pneu": 0, "flu": 18313, "sinu": 0}, "E_144": {"urti": 37857, "bron": 0, "pneu": 17812, "flu": 18574, "sinu": 0}, "E_161": {"urti": 0, "bron": 0, "pneu": 17152, "flu": 16242, "sinu": 0}, "E_88": {"urti": 0, "bron": 0, "pneu": 0, "flu": 20847, "sinu": 0}, "E_219": {"urti": 0, "bron": 15094, "pneu": 14744, "flu": 0, "sinu": 0}, "E_214": {"urti": 0, "bron": 14325, "pneu": 0, "flu": 0, "sinu": 0}, "E_79": {"urti": 37051, "bron": 15188, "pneu": 16581, "flu": 20068, "sinu": 0}, "E_123": {"urti": 0, "bron": 20752, "pneu": 18960, "flu": 0, "sinu": 0}, "E_222": {"urti": 40593, "bron": 0, "pneu": 0, "flu": 0, "sinu": 0}, "E_41": {"urti": 42192, "bron": 0, "pneu": 0, "flu": 0, "sinu": 0}}}, "tree": {"max_depth": 6, "min_leaf": 20, "root": {"label": "urti", "counts": {"urti": 64368, "pneu": 25761, "sinu": 26203, "bron": 26400, "flu": 26812}, "n": 169544, "feature": "E_123", "gain": 0.5421628865219688, "children": {"0": {"label": "urti", "counts": {"urti": 64368, "sinu": 26203, "flu": 26812, "bron": 5648, "pneu": 6801}, "n": 129832, "feature": "E_88", "gain": 0.47775666365000213, "children": {"0": {"label": "urti", "counts": {"urti": 64368, "sinu": 26203, "flu": 5965, "bron": 5648, "pneu": 6801}, "n": 108985, "feature": "E_97", "gain": 0.44413466550911185, "children": {"1": {"label": "urti", "counts": {"urti": 50206, "flu": 3309, "bron": 2797}, "n": 56312, "feature": "E_94", "gain": 0.18693431040556469, "children": {"0": {"label": "urti", "counts": {"urti": 50206, "flu": 1079, "bron": 2797}, "n": 54082, "feature": "E_219", "gain": 0.1398539426543891, "children": {"0": {"label": "urti", "counts": {"urti": 50206, "flu": 1079, "bron": 1212}, "n": 52497, "feature": "E_161", "gain": 0.07719454136808465, "children": {"0": {"label": "urti", "counts": {"urti": 50206, "flu": 422, "bron": 1212}, "n": 51840}, "1": {"label": "flu", "counts": {"flu": 657}, "n": 657}}}, "1": {"label": "bron", "counts": {"bron": 1585}, "n": 1585}}}, "1": {"label": "flu", "counts": {"flu": 2230}, "n": 2230}}}, "0": {"label": "sinu", "counts": {"sinu": 26203, "urti": 14162, "flu": 2656, "bron": 2851, "pneu": 6801}, "n": 52673, "feature": "E_50", "gain": 0.467818735415785, "children": {"0": {"label": "sinu", "counts": {"sinu": 26203, "urti": 4568, "bron": 2851, "pneu": 6801, "flu": 785}, "n": 41208, "feature": "E_77", "gain": 0.5409807731681304, "children": {"0": {"label": "sinu", "counts": {"sinu": 26203, "urti": 2563, "bron": 641, "pneu": 969, "flu": 785}, "n": 31161, "feature": "E_79", "gain": 0.31573836387415843, "children": {"0": {"label": "sinu", "counts": {"sinu": 26203, "pneu": 338, "bron": 266, "urti": 1069, "flu": 198}, "n": 28074}, "1": {"label": "urti", "counts": {"urti": 1494, "bron": 375, "pneu": 631, "flu": 587}, "n": 3087}}}, "1": {"label": "pneu", "counts": {"urti": 2005, "bron": 2210, "pneu": 5832}, "n": 10047, "feature": "E_94", "gain": 0.44438028439220634, "children": {"0": {"label": "bron", "counts": {"urti": 2005, "bron": 2210, "pneu": 1857}, "n": 6072}, "1": {"label": "pneu", "counts": {"pneu": 3975}, "n": 3975}}}}}, "1": {"label": "urti", "counts": {"urti": 9594, "flu": 1871}, "n": 11465, "feature": "E_94", "gain": 0.3616011193576138, "children": {"0": {"label": "urti", "counts": {"urti": 9594, "flu": 581}, "n": 10175, "feature": "E_161", "gain": 0.15744919796905998, "children": {"0": {"label": "urti", "counts": {"urti": 9594, "flu": 237}, "n": 9831}, "1": {"label": "flu", "counts": {"flu": 344}, "n": 344}}}, "1": {"label": "flu", "counts": {"flu": 1290}, "n": 1290}}}}}}}, "1": {"label": "flu", "counts": {"flu": 20847}, "n": 20847}}}, "1": {"label": "bron", "counts": {"pneu": 18960, "bron": 20752}, "n": 39712, "feature": "E_144", "gain": 0.4901428102032984, "children": {"1": {"label": "pneu", "counts": {"pneu": 13123}, "n": 13123}, "0": {"label": "bron", "counts": {"bron": 20752, "pneu": 5837}, "n": 26589, "feature": "E_94", "gain": 0.41436246897038964, "children": {"0": {"label": "bron", "counts": {"bron": 20752, "pneu": 1832}, "n": 22584, "feature": "E_161", "gain": 0.2332455380766392, "children": {"0": {"label": "bron", "counts": {"bron": 20752, "pneu": 592}, "n": 21344, "feature": "E_214", "gain": 0.03052361695702238, "children": {"0": {"label": "bron", "counts": {"bron": 9521, "pneu": 592}, "n": 10113, "feature": "E_97", "gain": 0.05330993506897763, "children": {"1": {"label": "bron", "counts": {"bron": 4593}, "n": 4593}, "0": {"label": "bron", "counts": {"bron": 4928, "pneu": 592}, "n": 5520}}}, "1": {"label": "bron", "counts": {"bron": 11231}, "n": 11231}}}, "1": {"label": "pneu", "counts": {"pneu": 1240}, "n": 1240}}}, "1": {"label": "pneu", "counts": {"pneu": 4005}, "n": 4005}}}}}}}, "size": {"nodes": 35, "leaves": 18, "depth": 6}}, "training": {"rows": 169544, "source": "C:\\Users\\Asus\\Desktop\\ddxplus-raw", "source_kind": "raw-csv", "notes": "从官方 DDXPlus train.csv/test.csv 流式筛选课程五类疾病；只使用课程约定的 16 个精确二值证据代码。", "class_counts": {"urti": 64368, "pneu": 25761, "sinu": 26203, "bron": 26400, "flu": 26812}}, "metrics": {"rows": 21844, "labels": ["urti", "bron", "pneu", "flu", "sinu"], "bayes_accuracy": 0.9862204724409449, "bayes_macro_f1": 0.9857245750809283, "tree_accuracy": 0.9390221571140817, "tree_macro_f1": 0.9368956913661167, "bayes_confusion_matrix": [[8706, 19, 0, 7, 11], [22, 3569, 0, 0, 3], [13, 107, 3405, 17, 0], [100, 1, 0, 3452, 1], [0, 0, 0, 0, 2411]], "tree_confusion_matrix": [[8307, 279, 0, 0, 157], [192, 3365, 0, 0, 37], [86, 339, 3068, 0, 49], [160, 0, 0, 3361, 33], [0, 0, 0, 0, 2411]], "per_label_bayes": {"urti": {"precision": 0.9847302341364099, "recall": 0.9957680430058332, "f1": 0.9902183803457688, "support": 8743}, "bron": {"precision": 0.9656385281385281, "recall": 0.9930439621591541, "f1": 0.9791495198902607, "support": 3594}, "pneu": {"precision": 1.0, "recall": 0.961321287408244, "f1": 0.9802792572333382, "support": 3542}, "flu": {"precision": 0.9930955120828538, "recall": 0.9712999437253799, "f1": 0.982076813655761, "support": 3554}, "sinu": {"precision": 0.9938169826875515, "recall": 1.0, "f1": 0.996898904279512, "support": 2411}}, "per_label_tree": {"urti": {"precision": 0.9499142367066895, "recall": 0.9501315337984674, "f1": 0.9500228728270814, "support": 8743}, "bron": {"precision": 0.8448405724328396, "recall": 0.936282693377852, "f1": 0.8882143328494128, "support": 3594}, "pneu": {"precision": 1.0, "recall": 0.8661773009599096, "f1": 0.9282904689863842, "support": 3542}, "flu": {"precision": 1.0, "recall": 0.945694991558807, "f1": 0.9720896601590744, "support": 3554}, "sinu": {"precision": 0.8972832154819501, "recall": 1.0, "f1": 0.9458611220086308, "support": 2411}}}, "disclaimer": "仅用于教学，不构成医疗建议或临床诊断依据。"};
+    const EXAMPLES = [{"id": "raw-test-1", "gold": "bron", "age": 2, "sex": "M", "evidence": {"E_181": 1, "E_97": 0, "E_201": 1, "E_77": 0, "E_66": 1, "E_94": 0, "E_50": 0, "E_144": 0, "E_161": 0, "E_88": 0, "E_219": 0, "E_214": 1, "E_79": 0, "E_123": 1, "E_222": 0, "E_41": 0}}, {"id": "raw-test-4", "gold": "urti", "age": 70, "sex": "F", "evidence": {"E_181": 1, "E_97": 1, "E_201": 1, "E_77": 0, "E_66": 0, "E_94": 0, "E_50": 1, "E_144": 1, "E_161": 0, "E_88": 0, "E_219": 0, "E_214": 0, "E_79": 0, "E_123": 0, "E_222": 0, "E_41": 1}}, {"id": "raw-test-5", "gold": "urti", "age": 45, "sex": "F", "evidence": {"E_181": 0, "E_97": 1, "E_201": 1, "E_77": 1, "E_66": 0, "E_94": 0, "E_50": 0, "E_144": 1, "E_161": 0, "E_88": 0, "E_219": 0, "E_214": 0, "E_79": 1, "E_123": 0, "E_222": 0, "E_41": 0}}, {"id": "raw-test-8", "gold": "bron", "age": 61, "sex": "F", "evidence": {"E_181": 1, "E_97": 1, "E_201": 1, "E_77": 1, "E_66": 0, "E_94": 0, "E_50": 0, "E_144": 0, "E_161": 0, "E_88": 0, "E_219": 0, "E_214": 1, "E_79": 0, "E_123": 1, "E_222": 0, "E_41": 0}}, {"id": "raw-test-10", "gold": "bron", "age": 25, "sex": "M", "evidence": {"E_181": 1, "E_97": 0, "E_201": 1, "E_77": 0, "E_66": 1, "E_94": 0, "E_50": 0, "E_144": 0, "E_161": 0, "E_88": 0, "E_219": 1, "E_214": 1, "E_79": 1, "E_123": 1, "E_222": 0, "E_41": 0}}, {"id": "raw-test-12", "gold": "urti", "age": 59, "sex": "F", "evidence": {"E_181": 0, "E_97": 1, "E_201": 1, "E_77": 0, "E_66": 0, "E_94": 0, "E_50": 1, "E_144": 0, "E_161": 0, "E_88": 0, "E_219": 0, "E_214": 0, "E_79": 0, "E_123": 0, "E_222": 1, "E_41": 1}}, {"id": "raw-test-22", "gold": "flu", "age": 10, "sex": "F", "evidence": {"E_181": 0, "E_97": 1, "E_201": 1, "E_77": 0, "E_66": 0, "E_94": 0, "E_50": 1, "E_144": 1, "E_161": 1, "E_88": 1, "E_219": 0, "E_214": 0, "E_79": 1, "E_123": 0, "E_222": 0, "E_41": 0}}, {"id": "raw-test-24", "gold": "flu", "age": 79, "sex": "M", "evidence": {"E_181": 1, "E_97": 1, "E_201": 1, "E_77": 0, "E_66": 0, "E_94": 0, "E_50": 0, "E_144": 1, "E_161": 0, "E_88": 1, "E_219": 0, "E_214": 0, "E_79": 1, "E_123": 0, "E_222": 0, "E_41": 0}}, {"id": "raw-test-30", "gold": "pneu", "age": 51, "sex": "M", "evidence": {"E_181": 0, "E_97": 0, "E_201": 1, "E_77": 1, "E_66": 0, "E_94": 1, "E_50": 0, "E_144": 0, "E_161": 1, "E_88": 0, "E_219": 0, "E_214": 0, "E_79": 1, "E_123": 1, "E_222": 0, "E_41": 0}}, {"id": "raw-test-35", "gold": "flu", "age": 20, "sex": "M", "evidence": {"E_181": 0, "E_97": 0, "E_201": 1, "E_77": 0, "E_66": 0, "E_94": 0, "E_50": 1, "E_144": 1, "E_161": 0, "E_88": 1, "E_219": 0, "E_214": 0, "E_79": 0, "E_123": 0, "E_222": 0, "E_41": 0}}, {"id": "raw-test-64", "gold": "pneu", "age": 64, "sex": "M", "evidence": {"E_181": 1, "E_97": 0, "E_201": 1, "E_77": 1, "E_66": 1, "E_94": 1, "E_50": 0, "E_144": 0, "E_161": 1, "E_88": 0, "E_219": 1, "E_214": 0, "E_79": 1, "E_123": 1, "E_222": 0, "E_41": 0}}, {"id": "raw-test-66", "gold": "pneu", "age": 2, "sex": "M", "evidence": {"E_181": 0, "E_97": 0, "E_201": 1, "E_77": 0, "E_66": 1, "E_94": 1, "E_50": 0, "E_144": 1, "E_161": 1, "E_88": 0, "E_219": 0, "E_214": 0, "E_79": 0, "E_123": 1, "E_222": 0, "E_41": 0}}, {"id": "raw-test-72", "gold": "sinu", "age": 26, "sex": "M", "evidence": {"E_181": 1, "E_97": 0, "E_201": 1, "E_77": 0, "E_66": 0, "E_94": 0, "E_50": 0, "E_144": 0, "E_161": 0, "E_88": 0, "E_219": 0, "E_214": 0, "E_79": 0, "E_123": 0, "E_222": 0, "E_41": 0}}, {"id": "raw-test-132", "gold": "sinu", "age": 73, "sex": "M", "evidence": {"E_181": 1, "E_97": 0, "E_201": 1, "E_77": 0, "E_66": 0, "E_94": 0, "E_50": 0, "E_144": 0, "E_161": 0, "E_88": 0, "E_219": 0, "E_214": 0, "E_79": 0, "E_123": 0, "E_222": 0, "E_41": 0}}, {"id": "raw-test-136", "gold": "sinu", "age": 81, "sex": "M", "evidence": {"E_181": 1, "E_97": 0, "E_201": 1, "E_77": 0, "E_66": 0, "E_94": 0, "E_50": 0, "E_144": 0, "E_161": 0, "E_88": 0, "E_219": 0, "E_214": 0, "E_79": 0, "E_123": 0, "E_222": 0, "E_41": 0}}];
+    const FEATURES = MODEL.features;
+    const FEATURE_MAP = Object.fromEntries(FEATURES.map(item => [item.key, item]));
+    const DISEASES = MODEL.diseases;
+    const DISEASE_MAP = Object.fromEntries(DISEASES.map(item => [item.key, item.name_zh]));
+    const LABELS = DISEASES.map(item => item.key);
+    const BAYES = MODEL.bayes;
+    const ALPHA = BAYES.alpha;
+    const TRAIN_ROWS = Object.values(BAYES.training_counts).reduce((sum, value) => sum + value, 0);
+    const state = { evidence: {}, age: 40, sex: "", diagnosed: false, tab: "bn" };
+
+    const $ = id => document.getElementById(id);
+    const pct = value => `${(value * 100).toFixed(value > 0 && value < .00005 ? 4 : 2)}%`;
+    const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[char]));
+
+    function ageGroup(age) {
+      if (age === "" || age === null) return undefined;
+      const value = Number(age);
+      if (!Number.isFinite(value) || value < 0 || value > 110) return undefined;
+      if (value < 18) return "<18";
+      if (value < 40) return "18-39";
+      if (value < 65) return "40-64";
+      return "65+";
+    }
+
+    function featureDisplay(key, value) {
+      const name = FEATURE_MAP[key]?.name_zh || (key === "age" ? "年龄段" : key === "sex" ? "性别" : key);
+      let shown = "不知道";
+      if (value !== undefined && value !== null) {
+        if (FEATURE_MAP[key]) shown = String(value) === "1" ? "是" : "否";
+        else if (key === "sex") shown = value === "M" ? "男" : value === "F" ? "女" : String(value);
+        else shown = String(value);
+      }
+      return `${name} = ${shown}`;
+    }
+
+    function priorFor(label) {
+      return (BAYES.training_counts[label] + ALPHA) / (TRAIN_ROWS + ALPHA * LABELS.length);
+    }
+
+    function inferBayes(evidence) {
+      const scores = Object.fromEntries(LABELS.map(label => [label, priorFor(label)]));
+      for (const feature of FEATURES) {
+        const key = feature.key;
+        if (!(key in evidence)) continue;
+        for (const label of LABELS) {
+          const count = BAYES.training_counts[label];
+          const yes = BAYES.positive_counts[key]?.[label] || 0;
+          const pYes = (yes + ALPHA) / (count + 2 * ALPHA);
+          scores[label] *= evidence[key] === 1 ? pYes : 1 - pYes;
+        }
+      }
+      const z = Object.values(scores).reduce((sum, value) => sum + value, 0);
+      const posterior = LABELS.map(label => ({
+        label,
+        prior: priorFor(label),
+        probability: z > 0 ? scores[label] / z : 0
+      })).sort((a, b) => b.probability - a.probability);
+      const unknown = FEATURES.map(item => item.key).filter(key => !(key in evidence));
+      return { posterior, normalizer: z, unknown };
+    }
+
+    function treePredict(evidence) {
+      let node = MODEL.tree.root;
+      const path = [];
+      while (node.children) {
+        const value = evidence[node.feature];
+        const child = node.children[String(value)];
+        path.push({ feature: node.feature, value, fallback: !child });
+        if (!child) break;
+        node = child;
+      }
+      const label = node.label;
+      return {
+        label,
+        path,
+        node,
+        fallback: Boolean(path.length && path[path.length - 1].fallback),
+        confidence: node.counts[label] / node.n
+      };
+    }
+
+    function recordResult(result) {
+      state.result = result;
+      state.diagnosed = true;
+      renderResults();
+    }
+
+    function runDiagnosis() {
+      const age = $("ageInput").value;
+      const sex = $("sexSelect").value;
+      state.age = age === "" ? undefined : Number(age);
+      state.sex = sex;
+      const binary = Object.fromEntries(Object.entries(state.evidence).filter(([, value]) => value === 0 || value === 1));
+      const treeEvidence = { ...binary };
+      const group = ageGroup(age);
+      if (group) treeEvidence.age = group;
+      if (sex) treeEvidence.sex = sex;
+      recordResult({ bayes: inferBayes(binary), tree: treePredict(treeEvidence), binary });
+    }
+
+    function setEvidence(key, value) {
+      if (value === null) delete state.evidence[key];
+      else state.evidence[key] = value;
+      renderEvidence();
+      if (state.diagnosed) runDiagnosis();
+    }
+
+    function renderEvidence() {
+      const observed = Object.keys(state.evidence).length;
+      $("evidenceCount").textContent = `已观测 ${observed} / ${FEATURES.length}`;
+      $("observedStat").textContent = `${observed} / ${FEATURES.length}`;
+      document.querySelectorAll(".evidence-item").forEach(row => {
+        const key = row.dataset.feature;
+        row.querySelectorAll("button").forEach(button => {
+          const raw = button.dataset.value;
+          const value = raw === "unknown" ? null : Number(raw);
+          const active = value === null ? !(key in state.evidence) : state.evidence[key] === value;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-pressed", String(active));
+        });
+      });
+    }
+
+    function buildEvidence() {
+      $("evidenceGrid").innerHTML = FEATURES.map(feature => `
+        <div class="evidence-item" data-feature="${feature.key}">
+          <span class="evidence-name" title="${escapeHtml(feature.name_zh)}">${escapeHtml(feature.name_zh)}</span>
+          <span class="tri" role="group" aria-label="${escapeHtml(feature.name_zh)}">
+            <button type="button" class="yes" data-value="1">是</button>
+            <button type="button" class="no" data-value="0">否</button>
+            <button type="button" class="unknown" data-value="unknown">不知道</button>
+          </span>
+        </div>`).join("");
+      document.querySelectorAll(".evidence-item button").forEach(button => {
+        button.addEventListener("click", () => {
+          const key = button.closest(".evidence-item").dataset.feature;
+          const raw = button.dataset.value;
+          setEvidence(key, raw === "unknown" ? null : Number(raw));
+        });
+      });
+      renderEvidence();
+    }
+
+    function renderPosteriorItem(item) {
+      return `<div class="posterior-item">
+        <div class="posterior-name">${escapeHtml(DISEASE_MAP[item.label])}<small>先验 ${pct(item.prior)} · n=${BAYES.training_counts[item.label].toLocaleString()}</small></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.max(2, item.probability * 100)}%"></div><i class="bar-prior" style="left:${Math.min(99, item.prior * 100)}%"></i></div>
+        <div class="posterior-prob">${pct(item.probability)}</div>
+      </div>`;
+    }
+
+    function renderResults() {
+      if (!state.result) return;
+      $("bnEmpty").classList.add("hidden");
+      $("treeEmpty").classList.add("hidden");
+      $("compareEmpty").classList.add("hidden");
+      $("bnContent").classList.remove("hidden");
+      $("treeContent").classList.remove("hidden");
+      $("compareContent").classList.remove("hidden");
+
+      const { bayes, tree, binary } = state.result;
+      $("posteriorList").innerHTML = bayes.posterior.map(renderPosteriorItem).join("");
+      $("evidenceNote").textContent = `已观测 ${Object.keys(binary).length} / ${FEATURES.length} 项二值证据；P(证据) = ${bayes.normalizer.toExponential(5)}。短线表示训练先验，彩色条表示当前后验。`;
+      $("traceList").innerHTML = bayes.unknown.map((key, index) => `
+        <div class="trace-row"><i>${String(index + 1).padStart(2, "0")}</i><span>消去 ${escapeHtml(FEATURE_MAP[key].name_zh)}</span><em>10 行因子 → 5 行</em></div>
+      `).join("") || '<div class="subtle">所有变量均已观测，无需消去隐藏变量。</div>';
+
+      $("treeOutcome").textContent = DISEASE_MAP[tree.label];
+      $("treeConfidence").textContent = pct(tree.confidence);
+      $("pathList").innerHTML = tree.path.length ? tree.path.map((step, index) => `
+        <div class="path-step">
+          <span class="step-index">${index + 1}</span>
+          <div class="step-card ${step.fallback ? "fallback" : ""}">
+            <b>${escapeHtml(featureDisplay(step.feature, step.value))}</b>
+            <span>${step.fallback ? "无可用分支，在当前节点回退" : "沿该分支继续"}</span>
+          </div>
+        </div>`).join("") : '<div class="step-card"><b>根节点直接给出分类</b><span>没有额外分裂条件</span></div>';
+      $("leafInfo").textContent = `叶节点训练样本 ${tree.node.n.toLocaleString()} 条；未知值回退：${tree.fallback ? "是" : "否"}。`;
+      $("distribution").innerHTML = LABELS
+        .slice()
+        .sort((a, b) => (tree.node.counts[b] || 0) - (tree.node.counts[a] || 0))
+        .map(label => `<div class="dist-item">${escapeHtml(DISEASE_MAP[label])}<b>${(tree.node.counts[label] || 0).toLocaleString()}</b>${tree.node.n ? pct((tree.node.counts[label] || 0) / tree.node.n) : "0%"}</div>`)
+        .join("");
+
+      const [bnTop, bnSecond] = bayes.posterior;
+      $("compareBn").textContent = DISEASE_MAP[bnTop.label];
+      $("compareBnText").textContent = `后验 ${pct(bnTop.probability)}，与前一名相差 ${pct(Math.abs(bnTop.probability - (bnSecond?.probability || 0)))}；使用 16 个二值证据和疾病先验。`;
+      $("compareTree").textContent = DISEASE_MAP[tree.label];
+      $("compareTreeText").textContent = `${tree.path.length} 个路径条件，叶内多数类比例 ${pct(tree.confidence)}；额外使用年龄分组和性别。`;
+      const same = bnTop.label === tree.label;
+      $("compareMessage").className = same ? "same-result" : "different-result";
+      $("compareMessage").textContent = same
+        ? "本次输入下，两种模型给出同一个 Top-1 类别；其依据分别为 CPT 后验和树路径。"
+        : "本次输入下，两种模型给出不同 Top-1；请结合各自特征集合和模型假设理解结果差异。";
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll(".tab").forEach(button => button.classList.toggle("active", button.dataset.tab === tab));
+      document.querySelectorAll(".view").forEach(view => view.classList.toggle("active", view.id === `view-${tab}`));
+    }
+
+    function clearAll() {
+      state.evidence = {};
+      state.result = null;
+      state.diagnosed = false;
+      $("ageInput").value = "40";
+      $("sexSelect").value = "";
+      $("sampleSelect").value = "";
+      renderEvidence();
+      ["bnEmpty", "treeEmpty", "compareEmpty"].forEach(id => $(id).classList.remove("hidden"));
+      ["bnContent", "treeContent", "compareContent"].forEach(id => $(id).classList.add("hidden"));
+      switchTab("bn");
+    }
+
+    function loadSample() {
+      const id = $("sampleSelect").value;
+      if (!id) return;
+      const sample = EXAMPLES.find(item => item.id === id);
+      if (!sample) return;
+      state.evidence = {};
+      for (const feature of FEATURES) {
+        const value = sample.evidence[feature.key];
+        if (value === 0 || value === 1) state.evidence[feature.key] = value;
+      }
+      $("ageInput").value = sample.age;
+      $("sexSelect").value = sample.sex || "";
+      renderEvidence();
+      runDiagnosis();
+    }
+
+    function init() {
+      $("heroTrain").textContent = Number(MODEL.training.rows).toLocaleString();
+      $("heroBn").textContent = pct(MODEL.metrics.bayes_accuracy);
+      $("heroTree").textContent = pct(MODEL.metrics.tree_accuracy);
+      $("treeSize").textContent = `${MODEL.tree.size.nodes} 节点`;
+      $("sampleSelect").innerHTML = '<option value="">选择测试集病例</option>' + EXAMPLES.map(item =>
+        `<option value="${escapeHtml(item.id)}">${escapeHtml(item.id)} · ${escapeHtml(DISEASE_MAP[item.gold])}</option>`
+      ).join("");
+      buildEvidence();
+      document.querySelectorAll(".tab").forEach(button => button.addEventListener("click", () => switchTab(button.dataset.tab)));
+      $("diagnoseBtn").addEventListener("click", runDiagnosis);
+      $("clearBtn").addEventListener("click", clearAll);
+      $("loadSample").addEventListener("click", loadSample);
+      $("sampleSelect").addEventListener("change", () => { if ($("sampleSelect").value) loadSample(); });
+      $("positiveBtn").addEventListener("click", () => {
+        state.evidence = Object.fromEntries(Object.entries(state.evidence).filter(([, value]) => value === 1));
+        renderEvidence();
+        if (state.diagnosed) runDiagnosis();
+      });
+      $("ageInput").addEventListener("change", () => { if (state.diagnosed) runDiagnosis(); });
+      $("sexSelect").addEventListener("change", () => { if (state.diagnosed) runDiagnosis(); });
+      const params = new URLSearchParams(window.location.search);
+      const requestedSample = params.get("sample");
+      const requestedTab = params.get("tab");
+      if (requestedSample && EXAMPLES.some(item => item.id === requestedSample)) {
+        $("sampleSelect").value = requestedSample;
+        loadSample();
+      }
+      if (["bn", "tree", "compare"].includes(requestedTab)) switchTab(requestedTab);
+    }
+
+    init();
+  </script>
+</body>
+</html>

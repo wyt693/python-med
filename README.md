@@ -24,6 +24,10 @@ python app.py
 
 重新使用桌面 `ddxplus-raw` 训练时，也可以直接双击 `train_full.bat`。
 
+浏览器 Playground 是单文件、离线版本，直接双击 `playground.html` 即可运行，
+不需要启动本地服务器，也不需要联网。它包含病例选择、三态证据输入、贝叶斯
+后验、变量消元记录、决策树路径和结果对照。
+
 界面可把每个症状设为“不知道 / 是 / 否”。“不知道”在贝叶斯网络中是未观测，
 推理时会对该变量求和消去；在决策树中若无法继续分支，则停在当前节点并回退
 到该节点多数类。
@@ -69,6 +73,7 @@ python cli.py train --data C:\Users\Asus\Desktop\ddxplus-raw `
 - `medcore/tree.py`：熵、信息增益、ID3 建树、未知值回退与规则提取。
 - `medcore/model.py`：训练、评估、JSON 模型保存和加载。
 - `app.py`：Tkinter 交互诊断界面。
+- `playground.html`：内嵌模型的单文件浏览器版交互界面。
 - `cli.py`：训练、预测、规则导出命令。
 - `tests/test_medcore.py`：课程数据契约、后验归一化、树检查点与端到端评估。
 
