@@ -449,9 +449,11 @@ def build_document(repo_url, metrics, screenshots):
     body.append(heading("三、系统实现与运行方式"))
     body.append(
         paragraph(
-            "项目完全使用 Python 标准库：csv/ast 读取数据，math/collections 实现算法，"
-            "json 保存模型，tkinter 构建界面。没有安装 NumPy、scikit-learn、"
-            "python-docx 或其他包，也没有使用在线 API。",
+            "项目主体完全使用 Python 标准库：csv/ast 读取数据，math/collections "
+            "实现算法，json 保存模型，tkinter 构建桌面界面。另提供使用原生 "
+            "HTML/CSS/JavaScript 的离线 playground.html，训练模型直接内嵌在页面中。"
+            "所有版本都没有安装 NumPy、scikit-learn、python-docx 或其他包，"
+            "也没有使用在线 API。",
             indent=True,
         )
     )
@@ -465,6 +467,7 @@ def build_document(repo_url, metrics, screenshots):
                 ["medcore/bayes.py", "CPT、因子运算、变量消元"],
                 ["medcore/tree.py", "信息增益、ID3、预测与规则"],
                 ["medcore/model.py", "训练、评估、模型持久化"],
+                ["playground.html", "单文件离线浏览器版交互界面"],
                 ["tests/", "算法检查点与端到端测试"],
             ],
             [2700, 7300],
@@ -474,6 +477,7 @@ def build_document(repo_url, metrics, screenshots):
     body.append(
         code_block(
             [
+                "浏览器版（无需服务器）：双击 playground.html",
                 "双击 run_gui.bat",
                 "或：python app.py",
                 "",
