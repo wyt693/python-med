@@ -1,5 +1,9 @@
 # DDXPlus 疾病知识推理系统
 
+GitHub 仓库：https://github.com/wyt693/python-med
+
+实验报告：`Python-med实验报告.docx`
+
 这是一个只依赖 Python 标准库的疾病诊断实验系统。它对应课程第 4 章
 “知识表达与推理”中的两条路线：
 
