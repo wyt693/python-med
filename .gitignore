@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+report_preview.pdf
+Python-med实验报告-预览.docx

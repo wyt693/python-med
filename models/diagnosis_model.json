@@ -1,0 +1,777 @@
+{
+  "version": 1,
+  "name": "DDXPlus 五类呼吸道疾病知识推理模型",
+  "diseases": [
+    {
+      "key": "urti",
+      "name_en": "URTI",
+      "name_zh": "上呼吸道感染"
+    },
+    {
+      "key": "bron",
+      "name_en": "Bronchitis",
+      "name_zh": "支气管炎"
+    },
+    {
+      "key": "pneu",
+      "name_en": "Pneumonia",
+      "name_zh": "肺炎"
+    },
+    {
+      "key": "flu",
+      "name_en": "Influenza",
+      "name_zh": "流感"
+    },
+    {
+      "key": "sinu",
+      "name_en": "Allergic sinusitis",
+      "name_zh": "过敏性鼻窦炎"
+    }
+  ],
+  "features": [
+    {
+      "key": "E_181",
+      "name_zh": "鼻塞/流涕",
+      "type": "symptom"
+    },
+    {
+      "key": "E_97",
+      "name_zh": "咽痛",
+      "type": "symptom"
+    },
+    {
+      "key": "E_201",
+      "name_zh": "咳嗽",
+      "type": "symptom"
+    },
+    {
+      "key": "E_77",
+      "name_zh": "咳痰",
+      "type": "symptom"
+    },
+    {
+      "key": "E_66",
+      "name_zh": "呼吸困难",
+      "type": "symptom"
+    },
+    {
+      "key": "E_94",
+      "name_zh": "寒战",
+      "type": "symptom"
+    },
+    {
+      "key": "E_50",
+      "name_zh": "多汗",
+      "type": "symptom"
+    },
+    {
+      "key": "E_144",
+      "name_zh": "肌肉酸痛",
+      "type": "symptom"
+    },
+    {
+      "key": "E_161",
+      "name_zh": "食欲下降",
+      "type": "symptom"
+    },
+    {
+      "key": "E_88",
+      "name_zh": "乏力",
+      "type": "symptom"
+    },
+    {
+      "key": "E_219",
+      "name_zh": "夜间加重",
+      "type": "symptom"
+    },
+    {
+      "key": "E_214",
+      "name_zh": "哮鸣",
+      "type": "symptom"
+    },
+    {
+      "key": "E_79",
+      "name_zh": "吸烟",
+      "type": "risk"
+    },
+    {
+      "key": "E_123",
+      "name_zh": "COPD 史",
+      "type": "risk"
+    },
+    {
+      "key": "E_222",
+      "name_zh": "二手烟",
+      "type": "risk"
+    },
+    {
+      "key": "E_41",
+      "name_zh": "接触史",
+      "type": "risk"
+    }
+  ],
+  "bayes": {
+    "alpha": 1.0,
+    "training_counts": {
+      "urti": 64368,
+      "bron": 26400,
+      "pneu": 25761,
+      "flu": 26812,
+      "sinu": 26203
+    },
+    "positive_counts": {
+      "E_181": {
+        "urti": 51938,
+        "bron": 12184,
+        "pneu": 10819,
+        "flu": 17452,
+        "sinu": 23029
+      },
+      "E_97": {
+        "urti": 50206,
+        "bron": 12981,
+        "pneu": 0,
+        "flu": 14497,
+        "sinu": 0
+      },
+      "E_201": {
+        "urti": 43930,
+        "bron": 23016,
+        "pneu": 21329,
+        "flu": 22017,
+        "sinu": 16526
+      },
+      "E_77": {
+        "urti": 26509,
+        "bron": 20667,
+        "pneu": 21972,
+        "flu": 0,
+        "sinu": 0
+      },
+      "E_66": {
+        "urti": 0,
+        "bron": 15090,
+        "pneu": 17657,
+        "flu": 0,
+        "sinu": 0
+      },
+      "E_94": {
+        "urti": 0,
+        "bron": 0,
+        "pneu": 17730,
+        "flu": 17647,
+        "sinu": 0
+      },
+      "E_50": {
+        "urti": 41650,
+        "bron": 0,
+        "pneu": 0,
+        "flu": 18313,
+        "sinu": 0
+      },
+      "E_144": {
+        "urti": 37857,
+        "bron": 0,
+        "pneu": 17812,
+        "flu": 18574,
+        "sinu": 0
+      },
+      "E_161": {
+        "urti": 0,
+        "bron": 0,
+        "pneu": 17152,
+        "flu": 16242,
+        "sinu": 0
+      },
+      "E_88": {
+        "urti": 0,
+        "bron": 0,
+        "pneu": 0,
+        "flu": 20847,
+        "sinu": 0
+      },
+      "E_219": {
+        "urti": 0,
+        "bron": 15094,
+        "pneu": 14744,
+        "flu": 0,
+        "sinu": 0
+      },
+      "E_214": {
+        "urti": 0,
+        "bron": 14325,
+        "pneu": 0,
+        "flu": 0,
+        "sinu": 0
+      },
+      "E_79": {
+        "urti": 37051,
+        "bron": 15188,
+        "pneu": 16581,
+        "flu": 20068,
+        "sinu": 0
+      },
+      "E_123": {
+        "urti": 0,
+        "bron": 20752,
+        "pneu": 18960,
+        "flu": 0,
+        "sinu": 0
+      },
+      "E_222": {
+        "urti": 40593,
+        "bron": 0,
+        "pneu": 0,
+        "flu": 0,
+        "sinu": 0
+      },
+      "E_41": {
+        "urti": 42192,
+        "bron": 0,
+        "pneu": 0,
+        "flu": 0,
+        "sinu": 0
+      }
+    }
+  },
+  "tree": {
+    "max_depth": 6,
+    "min_leaf": 20,
+    "root": {
+      "label": "urti",
+      "counts": {
+        "urti": 64368,
+        "pneu": 25761,
+        "sinu": 26203,
+        "bron": 26400,
+        "flu": 26812
+      },
+      "n": 169544,
+      "feature": "E_123",
+      "gain": 0.5421628865219688,
+      "children": {
+        "0": {
+          "label": "urti",
+          "counts": {
+            "urti": 64368,
+            "sinu": 26203,
+            "flu": 26812,
+            "bron": 5648,
+            "pneu": 6801
+          },
+          "n": 129832,
+          "feature": "E_88",
+          "gain": 0.47775666365000213,
+          "children": {
+            "0": {
+              "label": "urti",
+              "counts": {
+                "urti": 64368,
+                "sinu": 26203,
+                "flu": 5965,
+                "bron": 5648,
+                "pneu": 6801
+              },
+              "n": 108985,
+              "feature": "E_97",
+              "gain": 0.44413466550911185,
+              "children": {
+                "1": {
+                  "label": "urti",
+                  "counts": {
+                    "urti": 50206,
+                    "flu": 3309,
+                    "bron": 2797
+                  },
+                  "n": 56312,
+                  "feature": "E_94",
+                  "gain": 0.18693431040556469,
+                  "children": {
+                    "0": {
+                      "label": "urti",
+                      "counts": {
+                        "urti": 50206,
+                        "flu": 1079,
+                        "bron": 2797
+                      },
+                      "n": 54082,
+                      "feature": "E_219",
+                      "gain": 0.1398539426543891,
+                      "children": {
+                        "0": {
+                          "label": "urti",
+                          "counts": {
+                            "urti": 50206,
+                            "flu": 1079,
+                            "bron": 1212
+                          },
+                          "n": 52497,
+                          "feature": "E_161",
+                          "gain": 0.07719454136808465,
+                          "children": {
+                            "0": {
+                              "label": "urti",
+                              "counts": {
+                                "urti": 50206,
+                                "flu": 422,
+                                "bron": 1212
+                              },
+                              "n": 51840
+                            },
+                            "1": {
+                              "label": "flu",
+                              "counts": {
+                                "flu": 657
+                              },
+                              "n": 657
+                            }
+                          }
+                        },
+                        "1": {
+                          "label": "bron",
+                          "counts": {
+                            "bron": 1585
+                          },
+                          "n": 1585
+                        }
+                      }
+                    },
+                    "1": {
+                      "label": "flu",
+                      "counts": {
+                        "flu": 2230
+                      },
+                      "n": 2230
+                    }
+                  }
+                },
+                "0": {
+                  "label": "sinu",
+                  "counts": {
+                    "sinu": 26203,
+                    "urti": 14162,
+                    "flu": 2656,
+                    "bron": 2851,
+                    "pneu": 6801
+                  },
+                  "n": 52673,
+                  "feature": "E_50",
+                  "gain": 0.467818735415785,
+                  "children": {
+                    "0": {
+                      "label": "sinu",
+                      "counts": {
+                        "sinu": 26203,
+                        "urti": 4568,
+                        "bron": 2851,
+                        "pneu": 6801,
+                        "flu": 785
+                      },
+                      "n": 41208,
+                      "feature": "E_77",
+                      "gain": 0.5409807731681304,
+                      "children": {
+                        "0": {
+                          "label": "sinu",
+                          "counts": {
+                            "sinu": 26203,
+                            "urti": 2563,
+                            "bron": 641,
+                            "pneu": 969,
+                            "flu": 785
+                          },
+                          "n": 31161,
+                          "feature": "E_79",
+                          "gain": 0.31573836387415843,
+                          "children": {
+                            "0": {
+                              "label": "sinu",
+                              "counts": {
+                                "sinu": 26203,
+                                "pneu": 338,
+                                "bron": 266,
+                                "urti": 1069,
+                                "flu": 198
+                              },
+                              "n": 28074
+                            },
+                            "1": {
+                              "label": "urti",
+                              "counts": {
+                                "urti": 1494,
+                                "bron": 375,
+                                "pneu": 631,
+                                "flu": 587
+                              },
+                              "n": 3087
+                            }
+                          }
+                        },
+                        "1": {
+                          "label": "pneu",
+                          "counts": {
+                            "urti": 2005,
+                            "bron": 2210,
+                            "pneu": 5832
+                          },
+                          "n": 10047,
+                          "feature": "E_94",
+                          "gain": 0.44438028439220634,
+                          "children": {
+                            "0": {
+                              "label": "bron",
+                              "counts": {
+                                "urti": 2005,
+                                "bron": 2210,
+                                "pneu": 1857
+                              },
+                              "n": 6072
+                            },
+                            "1": {
+                              "label": "pneu",
+                              "counts": {
+                                "pneu": 3975
+                              },
+                              "n": 3975
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "1": {
+                      "label": "urti",
+                      "counts": {
+                        "urti": 9594,
+                        "flu": 1871
+                      },
+                      "n": 11465,
+                      "feature": "E_94",
+                      "gain": 0.3616011193576138,
+                      "children": {
+                        "0": {
+                          "label": "urti",
+                          "counts": {
+                            "urti": 9594,
+                            "flu": 581
+                          },
+                          "n": 10175,
+                          "feature": "E_161",
+                          "gain": 0.15744919796905998,
+                          "children": {
+                            "0": {
+                              "label": "urti",
+                              "counts": {
+                                "urti": 9594,
+                                "flu": 237
+                              },
+                              "n": 9831
+                            },
+                            "1": {
+                              "label": "flu",
+                              "counts": {
+                                "flu": 344
+                              },
+                              "n": 344
+                            }
+                          }
+                        },
+                        "1": {
+                          "label": "flu",
+                          "counts": {
+                            "flu": 1290
+                          },
+                          "n": 1290
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "1": {
+              "label": "flu",
+              "counts": {
+                "flu": 20847
+              },
+              "n": 20847
+            }
+          }
+        },
+        "1": {
+          "label": "bron",
+          "counts": {
+            "pneu": 18960,
+            "bron": 20752
+          },
+          "n": 39712,
+          "feature": "E_144",
+          "gain": 0.4901428102032984,
+          "children": {
+            "1": {
+              "label": "pneu",
+              "counts": {
+                "pneu": 13123
+              },
+              "n": 13123
+            },
+            "0": {
+              "label": "bron",
+              "counts": {
+                "bron": 20752,
+                "pneu": 5837
+              },
+              "n": 26589,
+              "feature": "E_94",
+              "gain": 0.41436246897038964,
+              "children": {
+                "0": {
+                  "label": "bron",
+                  "counts": {
+                    "bron": 20752,
+                    "pneu": 1832
+                  },
+                  "n": 22584,
+                  "feature": "E_161",
+                  "gain": 0.2332455380766392,
+                  "children": {
+                    "0": {
+                      "label": "bron",
+                      "counts": {
+                        "bron": 20752,
+                        "pneu": 592
+                      },
+                      "n": 21344,
+                      "feature": "E_214",
+                      "gain": 0.03052361695702238,
+                      "children": {
+                        "0": {
+                          "label": "bron",
+                          "counts": {
+                            "bron": 9521,
+                            "pneu": 592
+                          },
+                          "n": 10113,
+                          "feature": "E_97",
+                          "gain": 0.05330993506897763,
+                          "children": {
+                            "1": {
+                              "label": "bron",
+                              "counts": {
+                                "bron": 4593
+                              },
+                              "n": 4593
+                            },
+                            "0": {
+                              "label": "bron",
+                              "counts": {
+                                "bron": 4928,
+                                "pneu": 592
+                              },
+                              "n": 5520
+                            }
+                          }
+                        },
+                        "1": {
+                          "label": "bron",
+                          "counts": {
+                            "bron": 11231
+                          },
+                          "n": 11231
+                        }
+                      }
+                    },
+                    "1": {
+                      "label": "pneu",
+                      "counts": {
+                        "pneu": 1240
+                      },
+                      "n": 1240
+                    }
+                  }
+                },
+                "1": {
+                  "label": "pneu",
+                  "counts": {
+                    "pneu": 4005
+                  },
+                  "n": 4005
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "size": {
+      "nodes": 35,
+      "leaves": 18,
+      "depth": 6
+    }
+  },
+  "training": {
+    "rows": 169544,
+    "source": "C:\\Users\\Asus\\Desktop\\ddxplus-raw",
+    "source_kind": "raw-csv",
+    "notes": "从官方 DDXPlus train.csv/test.csv 流式筛选课程五类疾病；只使用课程约定的 16 个精确二值证据代码。",
+    "class_counts": {
+      "urti": 64368,
+      "pneu": 25761,
+      "sinu": 26203,
+      "bron": 26400,
+      "flu": 26812
+    }
+  },
+  "metrics": {
+    "rows": 21844,
+    "labels": [
+      "urti",
+      "bron",
+      "pneu",
+      "flu",
+      "sinu"
+    ],
+    "bayes_accuracy": 0.9862204724409449,
+    "bayes_macro_f1": 0.9857245750809283,
+    "tree_accuracy": 0.9390221571140817,
+    "tree_macro_f1": 0.9368956913661167,
+    "bayes_confusion_matrix": [
+      [
+        8706,
+        19,
+        0,
+        7,
+        11
+      ],
+      [
+        22,
+        3569,
+        0,
+        0,
+        3
+      ],
+      [
+        13,
+        107,
+        3405,
+        17,
+        0
+      ],
+      [
+        100,
+        1,
+        0,
+        3452,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        2411
+      ]
+    ],
+    "tree_confusion_matrix": [
+      [
+        8307,
+        279,
+        0,
+        0,
+        157
+      ],
+      [
+        192,
+        3365,
+        0,
+        0,
+        37
+      ],
+      [
+        86,
+        339,
+        3068,
+        0,
+        49
+      ],
+      [
+        160,
+        0,
+        0,
+        3361,
+        33
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        2411
+      ]
+    ],
+    "per_label_bayes": {
+      "urti": {
+        "precision": 0.9847302341364099,
+        "recall": 0.9957680430058332,
+        "f1": 0.9902183803457688,
+        "support": 8743
+      },
+      "bron": {
+        "precision": 0.9656385281385281,
+        "recall": 0.9930439621591541,
+        "f1": 0.9791495198902607,
+        "support": 3594
+      },
+      "pneu": {
+        "precision": 1.0,
+        "recall": 0.961321287408244,
+        "f1": 0.9802792572333382,
+        "support": 3542
+      },
+      "flu": {
+        "precision": 0.9930955120828538,
+        "recall": 0.9712999437253799,
+        "f1": 0.982076813655761,
+        "support": 3554
+      },
+      "sinu": {
+        "precision": 0.9938169826875515,
+        "recall": 1.0,
+        "f1": 0.996898904279512,
+        "support": 2411
+      }
+    },
+    "per_label_tree": {
+      "urti": {
+        "precision": 0.9499142367066895,
+        "recall": 0.9501315337984674,
+        "f1": 0.9500228728270814,
+        "support": 8743
+      },
+      "bron": {
+        "precision": 0.8448405724328396,
+        "recall": 0.936282693377852,
+        "f1": 0.8882143328494128,
+        "support": 3594
+      },
+      "pneu": {
+        "precision": 1.0,
+        "recall": 0.8661773009599096,
+        "f1": 0.9282904689863842,
+        "support": 3542
+      },
+      "flu": {
+        "precision": 1.0,
+        "recall": 0.945694991558807,
+        "f1": 0.9720896601590744,
+        "support": 3554
+      },
+      "sinu": {
+        "precision": 0.8972832154819501,
+        "recall": 1.0,
+        "f1": 0.9458611220086308,
+        "support": 2411
+      }
+    }
+  },
+  "disclaimer": "仅用于教学，不构成医疗建议或临床诊断依据。"
+}
